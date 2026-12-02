@@ -7,6 +7,9 @@
 .codex/
 .codex-cli/
 
+# local devbox state
+/.devbox-data/
+
 # misc
 .vscode
 .DS_Store

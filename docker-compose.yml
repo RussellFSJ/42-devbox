@@ -36,12 +36,25 @@ services:
       args:
         <<: *dev-build-args
         NODE_MAJOR: ${NODE_MAJOR:-22}
-        CODEX_VERSION: ${CODEX_VERSION:-0.171.0}
+        CODEX_VERSION: ${CODEX_VERSION:-0.173.0}
 
     volumes:
       - ${WORKSPACE_DIR:-..}:/workspace
-      - codex-data:/root/.codex
+      - ./.devbox-data/codex:/root/.codex
 
-volumes:
-  codex-data:
-    name: ${CODEX_VOLUME_NAME:-42-devbox-codex-data}
+  42-claude:
+    <<: *common
+    profiles: [claude]
+
+    image: ${CLAUDE_IMAGE:-42-devbox:claude}
+
+    build:
+      context: .
+      target: claude
+      args:
+        <<: *dev-build-args
+        CLAUDE_VERSION: ${CLAUDE_VERSION:-stable}
+
+    volumes:
+      - ${WORKSPACE_DIR:-..}:/workspace
+      - ./.devbox-data/claude:/claude-home

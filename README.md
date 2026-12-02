@@ -4,7 +4,8 @@
 
 A Docker development environment for 42 Singapore projects. Includes Ubuntu,
 GCC/G++, Clang, Make, CMake, GDB, Valgrind, and Norminette. The optional Codex
-image adds Node.js and OpenAI Codex CLI.
+image adds Node.js and OpenAI Codex CLI. The optional Claude image adds
+Anthropic's Claude Code CLI.
 
 Keep this repository alongside your projects:
 
@@ -49,12 +50,10 @@ WORKSPACE_DIR=..
 # Local image names and tags.
 DEV_IMAGE=42-devbox:dev
 CODEX_IMAGE=42-devbox:codex
+CLAUDE_IMAGE=42-devbox:claude
 
 # Build and runtime architecture.
 DOCKER_PLATFORM=linux/amd64
-
-# Persistent Codex configuration and credentials.
-CODEX_VOLUME_NAME=42-devbox-codex-data
 
 # Base image release.
 UBUNTU_VERSION=22.04
@@ -68,13 +67,15 @@ NORMINETTE_VERSION=3.3.60
 
 # Codex image: Node.js major release and pinned CLI version.
 NODE_MAJOR=22
-CODEX_VERSION=0.171.0
+CODEX_VERSION=0.173.0
+
+# Claude Code release channel or exact version.
+CLAUDE_VERSION=stable
 ```
 
 Set `WORKSPACE_DIR` to an absolute path to mount a different workspace. Compiler
 versions must be available in the selected Ubuntu release. After updating
-versions, rebuild with the relevant command below. Changing `CODEX_VOLUME_NAME`
-selects a different volume; data remains in the previous volume.
+versions, rebuild with the relevant command below.
 
 ### Run the development container
 
@@ -93,17 +94,40 @@ make
 
 ### Run with Codex
 
-Build the Codex image and open a shell:
+Create the repo-local state directory, then build the Codex image and open a shell:
 
 ```sh
+mkdir -p -m 700 .devbox-data
 docker compose run --rm --build 42-codex
 ```
 
-Run `codex` inside the container. Configuration and credentials persist at
-`/root/.codex` through the named volume. The `codex` profile excludes this service
-from a plain `docker compose up`; targeting `42-codex` explicitly enables it.
+Run `codex` inside the container. Configuration and credentials persist in
+`.devbox-data/codex/`, mounted at `/root/.codex` in the container.
+Targeting `42-codex` explicitly enables its `codex` profile.
+
+### Run with Claude Code
+
+Create the repo-local state directory, then build the Claude image and open a shell:
+
+```sh
+mkdir -p -m 700 .devbox-data
+docker compose run --rm --build 42-claude
+```
+
+Inside the container, change to your project directory and run `claude`. Follow
+the sign-in prompts on first use. Your login, settings, and sessions persist in
+`.devbox-data/claude/`, mounted at `/claude-home` in the container.
+Targeting `42-claude` explicitly enables its
+`claude` profile. A plain `docker compose up` starts only `42-dev`.
+
+The image uses Anthropic's native installer and defaults to the stable release
+channel. Set `CLAUDE_VERSION` to pin a release. To refresh the stable release,
+run `docker compose build --no-cache 42-claude`. Updates are managed through
+image builds.
 
 ### Exit
 
-Run `exit` to stop and remove the temporary container. Workspace files and the
-Codex volume persist; changes elsewhere in the container are discarded.
+Run `exit` to stop and remove the temporary container. Workspace files and
+`.devbox-data/` persist. Git and Docker builds both ignore `.devbox-data/`.
+If you used an earlier version with named volumes, your existing state is still
+in those volumes. Copy it into the corresponding repo-local folder to reuse it.

@@ -56,9 +56,24 @@ CMD ["/bin/bash"]
 FROM dev AS codex
 
 ARG NODE_MAJOR=22
-ARG CODEX_VERSION=0.172.0
+ARG CODEX_VERSION=0.173.0
 
 RUN curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - \
 	&& apt-get install -y --no-install-recommends nodejs \
 	&& npm install -g "@openai/codex@${CODEX_VERSION}" \
 	&& rm -rf /var/lib/apt/lists/*
+
+FROM dev AS claude
+
+ARG CLAUDE_VERSION=stable
+
+RUN curl -fsSL https://claude.ai/install.sh -o /tmp/install-claude.sh \
+	&& bash /tmp/install-claude.sh "${CLAUDE_VERSION}" \
+	&& install -m 0755 /root/.local/bin/claude /usr/local/bin/claude \
+	&& rm /tmp/install-claude.sh \
+	&& rm -rf /root/.local/bin/claude /root/.local/share/claude
+
+ENV HOME=/claude-home \
+	DISABLE_AUTOUPDATER=1
+
+RUN mkdir -m 0700 /claude-home && claude --version
