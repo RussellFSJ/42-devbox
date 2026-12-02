@@ -131,3 +131,36 @@ Run `exit` to stop and remove the temporary container. Workspace files and
 `.devbox-data/` persist. Git and Docker builds both ignore `.devbox-data/`.
 If you used an earlier version with named volumes, your existing state is still
 in those volumes. Copy it into the corresponding repo-local folder to reuse it.
+
+## Pull from Docker Hub
+
+Pull the Linux AMD64 image for the service you want:
+
+```sh
+docker pull --platform linux/amd64 russellfsj/42-devbox:latest
+docker pull --platform linux/amd64 russellfsj/42-devbox:codex-latest
+docker pull --platform linux/amd64 russellfsj/42-devbox:claude-latest
+```
+
+To run a pulled image with Compose, set the corresponding image variable and
+pass `--no-build`. 
+
+For example, to open the development shell:
+
+```sh
+DEV_IMAGE=russellfsj/42-devbox:latest docker compose run --rm --no-build 42-dev
+```
+
+To open a shell with Codex:
+
+```sh
+mkdir -p -m 700 .devbox-data
+CODEX_IMAGE=russellfsj/42-devbox:codex-latest docker compose run --rm --no-build 42-codex
+```
+
+To open a shell with Claude Code:
+
+```sh
+mkdir -p -m 700 .devbox-data
+CLAUDE_IMAGE=russellfsj/42-devbox:claude-latest docker compose run --rm --no-build 42-claude
+```
