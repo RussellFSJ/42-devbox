@@ -30,23 +30,29 @@ services:
 
     image: ${CODEX_IMAGE:-42-devbox:codex}
 
+    environment:
+      TUTOR_DIR: ${TUTOR_DIR:-42-tutor}
+
     build:
       context: .
       target: codex
       args:
         <<: *dev-build-args
         NODE_MAJOR: ${NODE_MAJOR:-22}
-        CODEX_VERSION: ${CODEX_VERSION:-0.173.0}
+        CODEX_VERSION: ${CODEX_VERSION:-0.174.0}
 
     volumes:
       - ${WORKSPACE_DIR:-..}:/workspace
-      - ./.devbox-data/codex:/root/.codex
+      - ${DEVBOX_DATA_DIR:-./.devbox-data}/codex:/root/.codex
 
   42-claude:
     <<: *common
     profiles: [claude]
 
     image: ${CLAUDE_IMAGE:-42-devbox:claude}
+
+    environment:
+      TUTOR_DIR: ${TUTOR_DIR:-42-tutor}
 
     build:
       context: .
@@ -57,4 +63,4 @@ services:
 
     volumes:
       - ${WORKSPACE_DIR:-..}:/workspace
-      - ./.devbox-data/claude:/claude-home
+      - ${DEVBOX_DATA_DIR:-./.devbox-data}/claude:/claude-home

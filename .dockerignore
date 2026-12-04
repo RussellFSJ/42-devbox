@@ -1,4 +1,5 @@
 *
 !Dockerfile
+!agent-entrypoint.sh
 !install-norminette.sh
 !.dockerignore

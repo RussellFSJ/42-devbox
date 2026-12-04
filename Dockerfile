@@ -41,7 +41,8 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 RUN update-alternatives --install \
 	/usr/bin/gcc gcc "/usr/bin/gcc-${GCC_VERSION}" 120 \
 	&& update-alternatives --install \
-	/usr/bin/g++ g++ "/usr/bin/g++-${GCC_VERSION}" 120
+	/usr/bin/g++ g++ "/usr/bin/g++-${GCC_VERSION}" 120 \
+	&& update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++ 120
 
 COPY install-norminette.sh /tmp/install-norminette.sh
 
@@ -56,12 +57,16 @@ CMD ["/bin/bash"]
 FROM dev AS codex
 
 ARG NODE_MAJOR=22
-ARG CODEX_VERSION=0.173.0
+ARG CODEX_VERSION=0.174.0
 
 RUN curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - \
 	&& apt-get install -y --no-install-recommends nodejs \
 	&& npm install -g "@openai/codex@${CODEX_VERSION}" \
 	&& rm -rf /var/lib/apt/lists/*
+
+COPY agent-entrypoint.sh /usr/local/bin/agent-entrypoint.sh
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/agent-entrypoint.sh", "codex"]
+CMD ["/bin/bash"]
 
 FROM dev AS claude
 
@@ -77,3 +82,7 @@ ENV HOME=/claude-home \
 	DISABLE_AUTOUPDATER=1
 
 RUN mkdir -m 0700 /claude-home && claude --version
+
+COPY agent-entrypoint.sh /usr/local/bin/agent-entrypoint.sh
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/agent-entrypoint.sh", "claude"]
+CMD ["/bin/bash"]
