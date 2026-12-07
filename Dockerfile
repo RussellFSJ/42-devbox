@@ -19,7 +19,9 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 	file \
 	tree \
 	iproute2 \
-	build-essential \
+	make \
+	libc6-dev \
+	dpkg-dev \
 	"gcc-${GCC_VERSION}" \
 	"g++-${GCC_VERSION}" \
 	"clang-${CLANG_VERSION}" \
@@ -42,6 +44,9 @@ RUN update-alternatives --install \
 	/usr/bin/gcc gcc "/usr/bin/gcc-${GCC_VERSION}" 120 \
 	&& update-alternatives --install \
 	/usr/bin/g++ g++ "/usr/bin/g++-${GCC_VERSION}" 120 \
+	&& update-alternatives --install /usr/bin/cc cc /usr/bin/gcc 120 \
+	&& update-alternatives --install \
+	/usr/bin/cpp cpp "/usr/bin/cpp-${GCC_VERSION}" 120 \
 	&& update-alternatives --install /usr/bin/c++ c++ /usr/bin/g++ 120
 
 COPY install-norminette.sh /tmp/install-norminette.sh
@@ -62,7 +67,7 @@ ARG CODEX_VERSION=0.174.0
 RUN curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - \
 	&& apt-get install -y --no-install-recommends nodejs \
 	&& npm install -g "@openai/codex@${CODEX_VERSION}" \
-	&& rm -rf /var/lib/apt/lists/*
+	&& rm -rf /root/.npm /var/lib/apt/lists/*
 
 COPY agent-entrypoint.sh /usr/local/bin/agent-entrypoint.sh
 ENTRYPOINT ["/bin/sh", "/usr/local/bin/agent-entrypoint.sh", "codex"]
