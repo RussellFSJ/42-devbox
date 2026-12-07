@@ -21,6 +21,8 @@ workspace/
 
 Compose mounts the parent directory at `/workspace`, exposing this repository and its sibling projects. The container shell starts in `/workspace`.
 
+Containers run as root. On Linux with rootful Docker, files created in `/workspace` by commands such as `make` or the Tutor installer may be owned by root on the host.
+
 Run Docker and Compose commands on the host from `workspace/42-devbox` with Docker running.
 
 ## Configure
@@ -85,10 +87,10 @@ Build the image and open a shell:
 docker compose run --rm --build 42-dev
 ```
 
-Build a project from the mounted workspace:
+Build a project from the mounted workspace. Replace `libft` with your project directory.
 
 ```sh
-cd /workspace/<project-name>
+cd /workspace/libft
 make
 ```
 
@@ -201,19 +203,19 @@ To install the student policy, run the Tutor installer from the mounted workspac
 cd /workspace/42-tutor
 
 # Install for Codex
-sh install.sh ../libft
+sh install.sh --policy-only ../libft
 
 # Install for Claude Code
-sh install.sh --claude ../libft
+sh install.sh --claude --policy-only ../libft
 ```
 
 Replace `libft` with the project you want to work on.
 
-The installer copies the student policy and skills into the project. Existing instructions and customised skills are preserved, with conflicts reported for manual review.
+The `--policy-only` option installs the student policy into the project. The agent container links the skills from the live Tutor checkout at startup. The installer preserves existing project instructions and reports conflicts for manual review.
 
 Installing the policy into the project also allows it to retain its tutoring instructions when used outside 42-devbox.
 
-See the [42 Tutor documentation](https://github.com/RussellFSJ/42-tutor#install-in-a-project) for installation details and available skills.
+For agents running outside 42-devbox, the full project install also copies the skills into the project. See the [42 Tutor installation guide](https://github.com/RussellFSJ/42-tutor#install-in-a-project).
 
 ### Start tutoring
 
@@ -277,26 +279,26 @@ docker pull --platform linux/amd64 russellfsj/42-devbox:codex-latest
 docker pull --platform linux/amd64 russellfsj/42-devbox:claude-latest
 ```
 
-To run a pulled image with Compose, set the corresponding image variable and pass `--no-build`.
+To run an image you just pulled, set the corresponding image variable.
 
 Tutor skill linking requires an image that includes the shared startup script. If using an older image without this integration, rebuild the image.
 
 For example, to open the development shell:
 
 ```sh
-DEV_IMAGE=russellfsj/42-devbox:latest docker compose run --rm --no-build 42-dev
+DEV_IMAGE=russellfsj/42-devbox:latest docker compose run --rm 42-dev
 ```
 
 To open a shell with Codex:
 
 ```sh
 mkdir -p -m 700 .devbox-data
-CODEX_IMAGE=russellfsj/42-devbox:codex-latest docker compose run --rm --no-build 42-codex
+CODEX_IMAGE=russellfsj/42-devbox:codex-latest docker compose run --rm 42-codex
 ```
 
 To open a shell with Claude Code:
 
 ```sh
 mkdir -p -m 700 .devbox-data
-CLAUDE_IMAGE=russellfsj/42-devbox:claude-latest docker compose run --rm --no-build 42-claude
+CLAUDE_IMAGE=russellfsj/42-devbox:claude-latest docker compose run --rm 42-claude
 ```
