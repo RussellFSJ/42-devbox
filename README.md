@@ -203,10 +203,10 @@ To install the student policy, run the Tutor installer from the mounted workspac
 cd /workspace/42-tutor
 
 # Install for Codex
-sh install.sh --policy-only ../libft
+./install.sh --policy-only ../libft
 
 # Install for Claude Code
-sh install.sh --claude --policy-only ../libft
+./install.sh --claude --policy-only ../libft
 ```
 
 Replace `libft` with the project you want to work on.
