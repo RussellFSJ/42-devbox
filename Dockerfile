@@ -65,7 +65,7 @@ ARG NODE_MAJOR=22
 ARG CODEX_VERSION=0.174.0
 
 RUN curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - \
-	&& apt-get install -y --no-install-recommends nodejs \
+	&& apt-get install -y --no-install-recommends nodejs bubblewrap \
 	&& npm install -g "@openai/codex@${CODEX_VERSION}" \
 	&& rm -rf /root/.npm /var/lib/apt/lists/*
 
