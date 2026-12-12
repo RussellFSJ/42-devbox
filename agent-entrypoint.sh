@@ -5,7 +5,7 @@ agent="$1"
 shift
 
 tutor_checkout="/workspace/${TUTOR_DIR:-42-tutor}"
-tutor_skills="$tutor_checkout/.agents/skills"
+tutor_skills="$tutor_checkout/tutor-skills"
 
 case "$agent" in
     codex)

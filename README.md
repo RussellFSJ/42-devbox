@@ -106,7 +106,7 @@ For a different location within the mounted workspace, set `TUTOR_DIR` in `.env`
 
 ### Automatic skill discovery
 
-At startup, each agent container links valid `42-*` skills from the Tutor checkout's `.agents/skills` directory into its own skill directory:
+At startup, each agent container links valid `42-*` skills from the Tutor checkout's `tutor-skills` directory into its own skill directory:
 
 | Agent | Skill directory |
 | --- | --- |
@@ -117,7 +117,7 @@ For example, Codex gets a link like this:
 
 ```text
 /root/.agents/skills/42-code-review
-  → /workspace/42-tutor/.agents/skills/42-code-review
+  → /workspace/42-tutor/tutor-skills/42-code-review
 ```
 
 Links point to the live checkout, so skill changes require no image rebuild. Start a fresh agent session if a running session does not recognise a new or modified skill.
