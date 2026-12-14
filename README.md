@@ -195,7 +195,7 @@ NORMINETTE_VERSION=3.3.60
 
 # Codex image: Node.js major version and Codex CLI version.
 NODE_MAJOR=22
-CODEX_VERSION=0.174.0
+CODEX_VERSION=0.177.4
 
 # Claude Code release channel or exact version.
 CLAUDE_VERSION=stable

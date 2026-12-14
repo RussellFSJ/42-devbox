@@ -62,7 +62,7 @@ CMD ["/bin/bash"]
 FROM dev AS codex
 
 ARG NODE_MAJOR=22
-ARG CODEX_VERSION=0.174.0
+ARG CODEX_VERSION=0.177.4
 
 RUN curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - \
 	&& apt-get install -y --no-install-recommends nodejs bubblewrap \
