@@ -205,6 +205,12 @@ Set `WORKSPACE_DIR` to an absolute path to mount a different workspace. For `DEV
 
 Compiler versions must be available in the selected Ubuntu release. After changing versions, rebuild with the relevant `docker compose run --rm --build` command above.
 
+Compose reads `.env` automatically from the repository root. Exported shell variables take precedence. If your shell exports an older `CODEX_VERSION`, omit it for the rebuild so Compose uses the value in `.env`.
+
+```sh
+env -u CODEX_VERSION docker compose run --rm --build 42-codex
+```
+
 Claude Code uses Anthropic's native installer and defaults to the stable release channel. Set `CLAUDE_VERSION` to pin a release. Updates are managed through image builds; to refresh the stable release, run:
 
 ```sh
