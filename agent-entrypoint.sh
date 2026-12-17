@@ -22,6 +22,19 @@ esac
 
 printf '[42-devbox] Agent: %s\n' "$agent"
 
+sync_codex_daemon() {
+    # The daemon control socket may be unavailable at container startup.
+    daemon_bin="${CODEX_HOME:-$HOME/.codex}/packages/app-server-daemon/current/bin/codex"
+    cli_version=$(codex --version) || return 1
+    if [ -x "$daemon_bin" ] && daemon_version=$("$daemon_bin" --version) &&
+        [ "$daemon_version" = "$cli_version" ]; then
+        return 0
+    fi
+
+    printf '[42-devbox] Syncing Codex daemon with %s\n' "$cli_version"
+    codex app-server daemon update --from-cli --yes
+}
+
 link_skills() {
     found=0
     linked=0
@@ -83,6 +96,10 @@ link_skills() {
     printf '[42-devbox] Conflicts: %s\n' "$conflicts"
     printf '[42-devbox] Skills directory: %s\n' "$skills"
 }
+
+if [ "$agent" = codex ] && ! sync_codex_daemon; then
+    printf '[42-devbox] Daemon sync failed. Try codex --no-daemon.\n' >&2
+fi
 
 link_skills
 
