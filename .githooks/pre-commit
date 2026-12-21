@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+git diff --cached --check
+if [[ -n $(git ls-files -- .env '.env.*' ':!.env.example' .devbox-data) ]]; then
+    echo "Remove local environment files or .devbox-data from the Git index before committing." >&2
+    exit 1
+fi
+
+# Check exactly what will be committed, including partially staged files.
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+if [[ -x "$snapshot/scripts/validate.sh" ]]; then
+    "$snapshot/scripts/validate.sh"
+else
+    # The hook can be enabled before the validation scripts are staged.
+    scripts/validate.sh "$snapshot"
+fi
