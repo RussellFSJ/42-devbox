@@ -195,7 +195,7 @@ NORMINETTE_VERSION=3.3.60
 
 # Codex image: Node.js major version and Codex CLI version.
 NODE_MAJOR=22
-CODEX_VERSION=0.178.0
+CODEX_VERSION=0.179.0
 
 # Claude Code release channel or exact version.
 CLAUDE_VERSION=stable
@@ -241,3 +241,29 @@ CLAUDE_IMAGE=russellfsj/42-devbox:claude-latest docker compose run --rm 42-claud
 ```
 
 Tutor skill linking requires an image with the shared startup script. Rebuild locally if an older image lacks this integration.
+
+## Maintainer checks
+
+Run these commands from the repository root with Bash and Docker Compose.
+Install ShellCheck for linting (required in CI). Enable the hook once per clone
+if you don't already use a custom Git hooks directory.
+
+```sh
+git config --local core.hooksPath .githooks
+scripts/validate.sh
+scripts/smoke-test.sh
+```
+
+The pre-commit hook checks staged whitespace, blocks local environment files
+and agent data, and runs validation against the staged snapshot. Validation
+checks shell scripts, Compose profiles and documented version defaults without
+loading your local `.env`. It does not build images.
+
+The smoke test builds all services or just the ones you name, e.g.
+`scripts/smoke-test.sh 42-codex`. It respects Compose build overrides and runs
+disposable containers without mounting your workspace or agent state.
+Pull requests run validation and smoke tests. On main, eligible pushes and
+manual runs publish the tested images to Docker Hub after all checks pass.
+
+Use `$devbox-validate` for verification and `$devbox-doctor` to diagnose
+startup, mount, version or Tutor skill issues.
